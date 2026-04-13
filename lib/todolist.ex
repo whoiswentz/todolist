@@ -1,11 +1,34 @@
-defmodule Todolist do
-  def new, do: %{}
+defmodule TodoList do
+  defstruct next_id: 1, entries: %{}
 
-  def add_entry(todo_list, date, title) do
-    Map.update(todo_list, date, [title], &[title | &1])
+  def new, do: %TodoList{}
+
+  def add_entry(%TodoList{} = todo_list, entry) do
+    entry = Map.put(entry, :id, todo_list.next_id)
+    new_entries = Map.put(todo_list.entries, todo_list.next_id, entry)
+    %TodoList{todo_list |
+      next_id: todo_list.next_id + 1,
+      entries: new_entries
+    }
   end
 
-  def entries(todo_list, date) do
-    Map.get(todo_list, date, [])
+  def entries(%TodoList{} = todo_list, date) do
+    todo_list.entries
+    |> Map.values()
+    |> Enum.filter(fn entry -> entry.date == date end)
+  end
+
+  def update_entry(%TodoList{} = todo_list, entry_id, updater_function) do
+    case Map.fetch(todo_list.entries, entry_id) do
+      :error -> todo_list
+      {:ok, old_entry} ->
+        new_entry = updater_function.(old_entry)
+        new_entry = Map.put(todo_list.entries, new_entry.id, new_entry)
+        %TodoList{todo_list | entries: new_entry}
+    end
+  end
+
+  def delete_entry(%TodoList{} = todo_list, entry_id) do
+    %TodoList{todo_list | entries: Map.delete(todo_list.entries, entry_id)}
   end
 end
