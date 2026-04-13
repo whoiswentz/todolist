@@ -1,18 +1,11 @@
 defmodule Todolist do
-  @moduledoc """
-  Documentation for `Todolist`.
-  """
+  def new, do: %{}
 
-  @doc """
-  Hello world.
+  def add_entry(todo_list, date, title) do
+    Map.update(todo_list, date, [title], &[title | &1])
+  end
 
-  ## Examples
-
-      iex> Todolist.hello()
-      :world
-
-  """
-  def hello do
-    :world
+  def entries(todo_list, date) do
+    Map.get(todo_list, date, [])
   end
 end
