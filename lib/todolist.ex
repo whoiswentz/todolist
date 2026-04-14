@@ -1,7 +1,14 @@
 defmodule TodoList do
   defstruct next_id: 1, entries: %{}
 
-  def new, do: %TodoList{}
+  def new(entries \\ []) do
+    Enum.reduce(
+      entries,
+      %TodoList{},
+      &add_entry(&2, &1)
+    )
+  end
+
 
   def add_entry(%TodoList{} = todo_list, entry) do
     entry = Map.put(entry, :id, todo_list.next_id)
